@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kai">
+  <meta name="description" content="Kai — Dein proaktiver KI-Assistent mit Habits, Zielen und täglichen Check-ins">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; connect-src https://api.anthropic.com; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self';">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Kai</title>
+</head>
+<body>
+
+  <!-- Onboarding -->
+  <div id="onboarding">
+
+    <!-- Step 0: Welcome -->
+    <div class="onboarding-step active" data-step="0">
+      <div class="step-dots" id="step-dots"></div>
+      <div class="onboarding-logo">✨</div>
+      <h1>Hallo, ich bin Kai</h1>
+      <p>Dein persönlicher KI-Assistent. Ich helfe dir bei deinen Zielen, erinnere dich an deine Habits und bin immer für dich da.</p>
+      <div class="onboarding-nav">
+        <button class="btn-primary" onclick="KaiApp.onboardingNext()">Los geht's</button>
+      </div>
+    </div>
+
+    <!-- Step 1: API Key -->
+    <div class="onboarding-step" data-step="1">
+      <div class="step-dots"></div>
+      <h2>Verbinde dich mit Claude</h2>
+      <p>Gib deinen Anthropic API-Key ein, damit Kai funktioniert.</p>
+      <div class="form-group">
+        <label>API-Key</label>
+        <input type="password" id="onboarding-apikey" placeholder="sk-ant-...">
+        <div class="validation-msg" id="apikey-validation"></div>
+      </div>
+      <div class="onboarding-nav">
+        <button class="btn-secondary" onclick="KaiApp.onboardingBack()">Zurück</button>
+        <button class="btn-primary" id="onboarding-validate-btn" onclick="KaiApp.validateOnboardingKey()">Überprüfen</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Profile -->
+    <div class="onboarding-step" data-step="2">
+      <div class="step-dots"></div>
+      <h2>Über dich</h2>
+      <p>Wie soll Kai dich nennen?</p>
+      <div class="form-group">
+        <label>Dein Name</label>
+        <input type="text" id="onboarding-name" placeholder="z.B. Alex" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label>Dein Avatar</label>
+        <div class="emoji-grid" id="onboarding-emoji-grid"></div>
+      </div>
+      <div class="onboarding-nav">
+        <button class="btn-secondary" onclick="KaiApp.onboardingBack()">Zurück</button>
+        <button class="btn-primary" onclick="KaiApp.onboardingNext()">Weiter</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Schedule -->
+    <div class="onboarding-step" data-step="3">
+      <div class="step-dots"></div>
+      <h2>Dein Tagesablauf</h2>
+      <p>Wann bist du normalerweise wach?</p>
+      <div class="form-group">
+        <label>Aufwachzeit</label>
+        <input type="time" id="onboarding-wake" value="07:30">
+      </div>
+      <div class="form-group">
+        <label>Schlafenszeit</label>
+        <input type="time" id="onboarding-sleep" value="23:00">
+      </div>
+      <div class="form-group">
+        <label>Zeitzone: <span id="onboarding-tz"></span></label>
+      </div>
+      <div class="onboarding-nav">
+        <button class="btn-secondary" onclick="KaiApp.onboardingBack()">Zurück</button>
+        <button class="btn-primary" onclick="KaiApp.onboardingNext()">Weiter</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Goals -->
+    <div class="onboarding-step" data-step="4">
+      <div class="step-dots"></div>
+      <h2>Deine Ziele</h2>
+      <p>Woran arbeitest du gerade? (bis zu 3)</p>
+      <div class="form-group">
+        <input type="text" class="onboarding-goal" placeholder="z.B. Mehr Sport machen" maxlength="100">
+      </div>
+      <div class="form-group">
+        <input type="text" class="onboarding-goal" placeholder="z.B. Ein Buch pro Monat lesen" maxlength="100">
+      </div>
+      <div class="form-group">
+        <input type="text" class="onboarding-goal" placeholder="z.B. Spanisch lernen" maxlength="100">
+      </div>
+      <div class="onboarding-nav">
+        <button class="btn-secondary" onclick="KaiApp.onboardingBack()">Zurück</button>
+        <button class="btn-primary" onclick="KaiApp.onboardingNext()">Weiter</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Notifications -->
+    <div class="onboarding-step" data-step="5">
+      <div class="step-dots"></div>
+      <h2>Benachrichtigungen</h2>
+      <p>Kai kann sich proaktiv bei dir melden — morgens, mittags, abends und zur Schlafenszeit.</p>
+      <div class="form-group">
+        <button class="btn-primary" id="onboarding-notif-btn" onclick="KaiApp.requestNotifications()">Benachrichtigungen aktivieren</button>
+        <div class="validation-msg" id="notif-validation"></div>
+      </div>
+      <div class="onboarding-nav">
+        <button class="btn-secondary" onclick="KaiApp.onboardingBack()">Zurück</button>
+        <button class="btn-primary" onclick="KaiApp.completeOnboarding()">Fertig!</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main App -->
+  <div id="app">
+
+    <!-- Chat Tab -->
+    <div class="tab-content active" id="tab-chat">
+      <div id="chat-messages"></div>
+      <div id="chat-input-bar">
+        <textarea id="chat-input" placeholder="Schreib Kai eine Nachricht..." rows="1"></textarea>
+        <button id="chat-send" aria-label="Senden">▶</button>
+      </div>
+    </div>
+
+    <!-- Today Tab -->
+    <div class="tab-content" id="tab-today">
+      <div id="today-content"></div>
+    </div>
+
+    <!-- Goals Tab -->
+    <div class="tab-content" id="tab-goals">
+      <div id="goals-content"></div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="tab-settings">
+      <div id="settings-content"></div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottom-nav">
+    <button data-tab="chat" class="active" onclick="KaiUI.showTab('chat')">
+      <span class="nav-icon">💬</span>
+      <span>Chat</span>
+    </button>
+    <button data-tab="today" onclick="KaiUI.showTab('today')">
+      <span class="nav-icon">📋</span>
+      <span>Heute</span>
+    </button>
+    <button data-tab="goals" onclick="KaiUI.showTab('goals')">
+      <span class="nav-icon">🎯</span>
+      <span>Habits</span>
+    </button>
+    <button data-tab="settings" onclick="KaiUI.showTab('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Scripts (order matters: storage → ui → api → proactive → app) -->
+  <script src="storage.js"></script>
+  <script src="ui.js"></script>
+  <script src="api.js"></script>
+  <script src="proactive.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
